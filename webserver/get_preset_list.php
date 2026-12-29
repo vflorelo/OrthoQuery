@@ -2,7 +2,7 @@
 $db_host    = "localhost";
 $db_user    = "dummy";
 $db_pass    = "";
-$db_name    = "orthologues";
+$db_name    = "orthoquery";
 $db_cxn     = mysqli_connect($db_host,$db_user,$db_pass,$db_name);
 mysqli_set_charset($db_cxn, "utf8");
 $preset_q   = "SELECT DISTINCT `preset_id`,`preset_name` FROM `presets` ORDER BY `preset_id` ASC";

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta http-equiv="Content-Type"    content="text/html; charset=UTF-8"            />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"                             />
+    <meta name="viewport"              content="width=device-width, initial-scale=1" />
+    <meta name="keywords"              content=""                                    />
+    <meta name="description"           content=""                                    />
+    <script src="js/jquery.min.js" ></script>
+    <script src="js/bootstrap.min.js" ></script>
+    <script src="js/orthoquery.js" ></script>
+    <link rel="stylesheet" href="css/bootstrap.min.css"   type="text/css" />
+    <link rel="stylesheet" href="css/bootstrap-icons.css" type="text/css" />
+    <title>.:OrthoQuery:. .:SAR:. .:Waller Lab:.</title>
+    <style>
+        .organism-card { flex: 0 0 auto; max-height: 35%; overflow: hidden;}
+        .sequence-box  { max-height: 12em; overflow-y: auto; word-break: break-all;}
+        #og_info { min-height: 0; }
+    </style>
+</head>
+<body onload="clear_divs();get_species_list();get_preset_list();">
+<div id="tsv_dialog"           name="tsv_dialog" class="modal" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-center fs-3 text-bold text-white">Attention</div>
+            <div class="modal-body"   name="tsv_dialog_body"   id="tsv_dialog_body"></div>
+            <div class="modal-footer" name="tsv_dialog_footer" id="tsv_dialog_footer"></div>
+        </div>
+    </div>
+</div>
+<div id="fasta_dialog"         name="fasta_dialog" class="modal" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-center fs-3 text-bold text-white">Attention</div>
+            <div class="modal-body"   name="fasta_dialog_body"   id="fasta_dialog_body"></div>
+            <div class="modal-footer" name="fasta_dialog_footer" id="fasta_dialog_footer"></div>
+        </div>
+    </div>
+</div>
+<div id="preset_dialog"        name="preset_dialog" class="modal" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-center fs-3 text-bold text-white">Attention</div>
+            <div class="modal-body"   name="preset_dialog_body"   id="preset_dialog_body" ></div>
+            <div class="modal-footer" name="preset_dialog_footer" id="preset_dialog_footer" ></div>
+        </div>
+    </div>
+</div>
+<div id="spinner_dialog"       name="spinner_dialog" class="modal" role="dialog">
+    <div class="modal-dialog modal-dialog-centered text-center">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-center fs-3 text-bold text-white">Loading</div>
+            <div class="modal-body" name="spinner_dialog_body" id="spinner_dialog_body" ><div class="spinner-grow text-primary" role="status"></div></div>
+        </div>
+    </div>
+</div>
+<div class="row vh-100">
+    <div id="species_list_div" name="species_list_div" class="card col-4 h-100">
+        <div class="card-header bg-primary text-white text-bold text-center">Species list</div>
+        <div class="card-body overflow-scroll" >
+            <div class="row" name="species_list" id="species_list"></div>
+        </div>
+        <div class="card-footer">
+            <div class="row">
+                <div class="col-4 p-1">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="ortho_mode" name="ortho_mode" />
+                        <label class="form-check-label" for="ortho_mode">Strict</label>
+                    </div>
+                </div>
+                <div class="col-4 p-1"><div class="form-control btn btn-success disabled" id="download_ogs"  name="download_ogs"  onclick="download_ogs()" ><span class="bi bi-table"> Download</span></div></div>
+                <div class="col-4 p-1"><div class="form-control btn btn-danger"           id="clear_species" name="clear_species" onclick="clear_species()"                                         ><span class="bi bi-arrow-clockwise"> Reset</span></div></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header bg-primary text-white text-bold text-center">Presets</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-4">
+                        <select name="preset_id" id="preset_id" class="form-control" onchange="check_preset_list()">
+                            <option value=""></option>
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-control btn btn-success disabled" id="preset_ok_button" name="preset_ok_button" onclick="load_preset()">
+                            <span class="bi bi-list-check"> Load preset</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-control btn btn-primary disabled" id="save_preset" name="save_preset" onclick="save_preset('prep')" >
+                            <span class="bi bi-save"> Save preset</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="og_list_div"  name="og_list_div" class="card col-3 h-100">
+        <div class="card-header bg-success text-white text-bold text-center">Orthogroup list</div>
+        <div class="card-body">
+            <div name="ortho_search_div" id="ortho_search_div" class="alert alert-warning text-bold text-center">
+                <label for="search_box_div">
+                    <span class="badge rounded-pill bg-secondary">Search by accession(s)</span>
+                </label>
+                <div class="row m-2" name="ortho_search_box_div" id="ortho_search_box_div">
+                    <div class="col-10">
+                        <input class="form-control" type="text" name="ortho_search_box" id="ortho_search_box" oninput="sync_search(this.value)" />
+                    </div>
+                    <div class="col-2">
+                        <button id="ortho_search_button" class="btn btn-success form-control" disabled onclick="ortho_search();">
+                            <span class="bi bi-search"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="list-group" name="og_list" id="og_list"></div>
+        </div>
+    </div>
+    <div id="og_info_div" name="og_info_div" class="card col-5 h-100">
+        <div class="card-header bg-info text-white text-bold text-center">Orthogroup information</div>
+        <div class="card-body d-flex flex-column gap-3 overflow-auto" name="og_info" id="og_info"></div>
+    </div>
+</div>
+</body>
+</html>
