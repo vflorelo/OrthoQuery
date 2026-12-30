@@ -1,3 +1,5 @@
+<img src="images/logo.png" width="450"/>
+
 # Introduction
 
 One of the most common reasons for running OrthoFinder (or any other Orthology software) is to find the orthologue of a gene you’re interested in. However, when big datasets are compared, it becomes difficult to explore the results mostly because of the size and structure of the expected output.

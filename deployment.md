@@ -1,3 +1,4 @@
+<img src="images/logo.png" width="450"/>
 # Deployment guiee for OrthoQuery
 
 The following steps are required for mounting OrthoQuery in a LAMP web-server.
