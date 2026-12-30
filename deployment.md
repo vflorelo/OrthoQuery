@@ -37,6 +37,8 @@ Since the code is reusable for multiple databases, the following procedure can b
 
 # Procedure
 
+## MySQL
+
 Users need the following files:
 
 - A tsv file containing orthogroup assignments, one orthogroup per row, one species per column.
@@ -58,3 +60,9 @@ An example of the required files is placed in the `example` directory inside the
 - While the shell scripts in this repo should work for any given set of files provided they are in the right format, the installation time can take longer depending on the number of species and the complexity of the orthologous groups.
 - Orthology analyses do not provide information on sub-cellular locations, thus, files with that information should be produced manually.
 - An ancillary script `parse_domains.sh` is provided to automatically create a tsv file with accession numbers and conserved domains based on interproscan output, the user should run such analyses separately.
+
+## Web server
+
+Once the MySQL files have ben pushed to the SQL server, the user only needs to place the files under `web_server` in a writable location in the web server (`/var/www/html/orthoquery`), the `css.tar.gz` and `js.tar.gz` need to be decompressed.
+
+The target directory needs to be writable by the user running the server (www-data in Ubuntu)
