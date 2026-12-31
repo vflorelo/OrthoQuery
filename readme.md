@@ -1,3 +1,5 @@
+[![DOI](https://zenodo.org/badge/github/527517070.svg)](https://doi.org/10.5281/zenodo.25816843)
+
 <img src="images/logo.png" width="450"/>
 
 # Introduction
